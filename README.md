@@ -1,6 +1,10 @@
-# Broadcast++ 1.0.0
+# Broadcast++ 1.0.1
 
 Identyfikacja rozgłośni krótkofalowych i strojenie AM w SDR++ dla Windows x64. Osobny moduł, który może działać obok Priyoma i Essential++. Pobiera [publiczne plany HFCC](https://new.hfcc.org/data/) bez konta i klucza API.
+
+## Zmiana w 1.0.1
+
+Gdy kursor znajduje się nad oknem Broadcast++, zielony marker i dymek Essential++ są ukryte. Po powrocie na wodospad podgląd znów działa.
 
 ## Instalacja
 

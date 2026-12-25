@@ -21,6 +21,8 @@ jobs:
           python3 fixture.py
           g++ -std=c++17 -fsanitize=address,undefined -no-pie test.cpp -o build/test
           build/test build/sample.zip b26
+          g++ -std=c++17 -O2 test_overlay.cpp -o build/test_overlay
+          build/test_overlay
       - name: Check DLL and package
         run: |
           cd build
@@ -31,14 +33,14 @@ jobs:
           cp ../README.md .
           cp ../vendor/LICENSE miniz-LICENSE.txt
           sha256sum broadcast_plus_plus.dll > SHA256SUMS.txt
-          zip BroadcastPlusPlus-v1.0.0-Windows-x64.zip broadcast_plus_plus.dll README.md miniz-LICENSE.txt SHA256SUMS.txt
+          zip BroadcastPlusPlus-v1.0.1-Windows-x64.zip broadcast_plus_plus.dll README.md miniz-LICENSE.txt SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: BroadcastPlusPlus-Windows-x64
-          path: build/BroadcastPlusPlus-v1.0.0-Windows-x64.zip
-      - name: Publish first release once
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release Broadcast++ v1.0.0')
+          path: build/BroadcastPlusPlus-v1.0.1-Windows-x64.zip
+      - name: Publish versioned release
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release Broadcast++ v1.0.1')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.0.0 build/BroadcastPlusPlus-v1.0.0-Windows-x64.zip --target "$GITHUB_SHA" --title "Broadcast++ v1.0.0 • SDR++ 1.3.2 Windows x64" --notes "Plan HFCC, identyfikacja według VFO, wyszukiwanie, filtr polskich audycji, czas UTC i lokalny, odległość od QTH oraz ręczne i automatyczne strojenie AM. Umieść DLL w modules i naciśnij B. Wymaga zgodnej kompilacji SDR++ 1.3.2 x64. Wydanie testowe, bez weryfikacji interfejsu na sprzęcie."
+          gh release create v1.0.1 build/BroadcastPlusPlus-v1.0.1-Windows-x64.zip --target "$GITHUB_SHA" --title "Broadcast++ v1.0.1 • SDR++ 1.3.2 Windows x64" --notes "Zielony marker i dymek Essential++ są ukrywane nad oknem Broadcast++, tak jak w Priyomie. Zamknij SDR++ i podmień broadcast_plus_plus.dll w modules. Ustawienia i baza pozostają bez zmian. Testy automatyczne obejmują obie kolejności rysowania pluginów. Bez testu na fizycznym odbiorniku."

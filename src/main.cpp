@@ -1,4 +1,4 @@
-// Broadcast++ 1.0.0 | SDR++ 1.3.2 x64
+// Broadcast++ 1.0.1 | SDR++ 1.3.2 x64
 #include "schedule.h"
 #include "abi.h"
 #include "network.h"
@@ -381,7 +381,7 @@ static void window_frame(void *, ContextHook *) {
     ui_SetNextWindowPos(ImVec2(180, 120), 4, ImVec2());
     ui_SetNextWindowSize(ImVec2(890, 402), 4);
     ui_SetNextWindowSizeConstraints(ImVec2(630, 210), ImVec2(10000, 10000), 0, 0);
-    bool visible = ui_Begin("Broadcast++ v1.0.0###broadcastpp", &g_float_open, 0);
+    bool visible = ui_Begin("Broadcast++ v1.0.1###broadcastpp", &g_float_open, 0);
     ImVec2 pos = ui_GetWindowPos(), sz = ui_GetWindowSize();
     g_floating_rect[0] = pos.x;
     g_floating_rect[1] = pos.y;
@@ -394,6 +394,7 @@ static void window_frame(void *, ContextHook *) {
     }
 
     ui_End();
+    mask_after_window();
 }
 static ModuleManager::Instance *g_menu_instance = 0;
 static void bind_ui() {
@@ -460,7 +461,7 @@ extern "C" {
 int _fltused = 0;
 }
 EXPORT const ModuleManager::ModuleInfo_t _INFO_ = {
-    "Broadcast++", "HFCC schedules and AM tuning", "TheMisterEQ", 1, 0, 0, 1};
+    "Broadcast++", "HFCC schedules and AM tuning", "TheMisterEQ", 1, 0, 1, 1};
 EXPORT ModuleManager::Instance *_CREATE_INSTANCE_(void *) {
 
     if (!g_instance)
