@@ -1,0 +1,44 @@
+name: Build Broadcast++ Windows x64
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Windows module
+        run: |
+          if ! command -v lld-link >/dev/null; then sudo apt-get update && sudo apt-get install -y lld; fi
+          python3 build.py
+      - name: Test calendar, frequency matching and ZIP validation
+        run: |
+          python3 fixture.py
+          g++ -std=c++17 -fsanitize=address,undefined -no-pie test.cpp -o build/test
+          build/test build/sample.zip b26
+      - name: Check DLL and package
+        run: |
+          cd build
+          objdump -p broadcast_plus_plus.dll > headers.txt
+          grep -F 'pei-x86-64' headers.txt
+          grep -F 'DLL Name: sdrpp_core.dll' headers.txt
+          for sym in _INIT_ _END_ _CREATE_INSTANCE_ _DELETE_INSTANCE_ _INFO_; do grep -F "$sym" headers.txt; done
+          cp ../README.md .
+          cp ../vendor/LICENSE miniz-LICENSE.txt
+          sha256sum broadcast_plus_plus.dll > SHA256SUMS.txt
+          zip BroadcastPlusPlus-v1.0.0-Windows-x64.zip broadcast_plus_plus.dll README.md miniz-LICENSE.txt SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BroadcastPlusPlus-Windows-x64
+          path: build/BroadcastPlusPlus-v1.0.0-Windows-x64.zip
+      - name: Publish first release once
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release Broadcast++ v1.0.0')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 build/BroadcastPlusPlus-v1.0.0-Windows-x64.zip --target "$GITHUB_SHA" --title "Broadcast++ v1.0.0 • SDR++ 1.3.2 Windows x64" --notes "Plan HFCC, identyfikacja według VFO, wyszukiwanie, filtr polskich audycji, czas UTC i lokalny, odległość od QTH oraz ręczne i automatyczne strojenie AM. Umieść DLL w modules i naciśnij B. Wymaga zgodnej kompilacji SDR++ 1.3.2 x64. Wydanie testowe, bez weryfikacji interfejsu na sprzęcie."
